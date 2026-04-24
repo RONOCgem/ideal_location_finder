@@ -40,10 +40,7 @@ LatLng computeCentroid(List<LatLng> points) {
     lng += p.longitude;
   }
 
-  return LatLng(
-    lat / points.length,
-    lng / points.length,
-  );
+  return LatLng(lat / points.length, lng / points.length);
 }
 
 LatLng computePolygonCentroid(List<LatLng> points) {
@@ -87,10 +84,7 @@ LatLng computePolygonCentroid(List<LatLng> points) {
 /*
   VALIDITY AND CHECKS
  */
-bool polygonFullyInsideBounds(
-    List<LatLng> polygon,
-    LatLngBounds bounds,
-    ) {
+bool polygonFullyInsideBounds(List<LatLng> polygon, LatLngBounds bounds) {
   for (final p in polygon) {
     if (!_pointInBounds(p, bounds)) {
       return false;
@@ -130,10 +124,7 @@ List<Polygon> buildRegionPolygons(List<Region> regions) {
   }).toList();
 }
 
-List<Polygon> buildRegionHeatPolygons(
-    List<Region> regions,
-    double opacity,
-    ) {
+List<Polygon> buildRegionHeatPolygons(List<Region> regions, double opacity) {
   return regions.map((r) {
     return Polygon(
       points: r.outer,
@@ -160,11 +151,7 @@ Region? findRegionAtPoint(LatLng point, List<Region> regions) {
   return null;
 }
 
-void showRegionDetails(
-    BuildContext context,
-    Region region,
-    AppState state,
-    ) {
+void showRegionDetails(BuildContext context, Region region, AppState state) {
   final layers = state.layers.where((l) => l.isSelectedForCombo);
 
   final center = computePolygonCentroid(region.outer);
@@ -174,6 +161,7 @@ void showRegionDetails(
       point: center,
       cellId: region.id,
       layers: [layer],
+      regions: [region],
     );
 
     return MapEntry(layer, score);
@@ -205,4 +193,11 @@ void showRegionDetails(
       );
     },
   );
+}
+
+extension RegionScore on Region {
+  Region copyWithScore(double score) {
+    return Region(id: id, name: name, outer: outer, holes: holes)
+      ..score = score;
+  }
 }

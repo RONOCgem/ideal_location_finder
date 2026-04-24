@@ -1,9 +1,14 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:csv/csv.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 import '../mapping/heatmap.dart';
+import '../mapping/import_csv.dart';
 import '../mapping/import_kml.dart';
 import '../mapping/layer.dart';
 import '../mapping/point_of_interest.dart';
@@ -97,7 +102,7 @@ Widget _buildMap(
   if (settings.useKmlRegions) {
     scoreRegionsWithLayers(state.regions, activeLayers);
   } else {
-    scoreGridWithLayers(grid, activeLayers);
+    scoreGridWithLayers(grid, activeLayers, state.regions);
   }
 
   /*
@@ -874,8 +879,17 @@ void showCreateLayerDialog(BuildContext context, AppStateNotifier notifier) {
   LayerType tempType = LayerType.poi;
   LayerInfluence tempInfluence = LayerInfluence.positive;
 
-  int tempColor = Colors.blue.value;
+  int tempColor = Colors.blue.toARGB32();
   IconData tempIcon = Icons.location_pin;
+
+  File? selectedFile;
+  String? selectedFileName;
+
+  List<String> detectedHeaders = [];
+
+  String? linkColumn;
+  String? splitColumn;
+  final Set<String> valueColumns = {};
 
   showDialog(
     context: context,
@@ -883,167 +897,307 @@ void showCreateLayerDialog(BuildContext context, AppStateNotifier notifier) {
       return StatefulBuilder(
         builder: (context, setState) {
           return AlertDialog(
-            title: Text("Create Layer"),
+            title: const Text("Create Layer"),
 
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // -------------------
-                // NAME
-                // -------------------
-                TextField(
-                  decoration: InputDecoration(
-                    labelText: "Layer name",
-                    isDense: true,
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // -------------------
+                  // NAME
+                  // -------------------
+                  TextField(
+                    decoration: const InputDecoration(
+                      labelText: "Layer name",
+                      isDense: true,
+                    ),
+                    onChanged: (v) => name = v,
                   ),
-                  onChanged: (v) => name = v,
-                ),
 
-                SizedBox(height: 12),
+                  const SizedBox(height: 12),
 
-                // -------------------
-                // TYPE
-                // -------------------
-                DropdownButtonFormField<LayerType>(
-                  initialValue: tempType,
-                  decoration: InputDecoration(
-                    labelText: "Layer Type",
-                    isDense: true,
+                  // -------------------
+                  // TYPE
+                  // -------------------
+                  DropdownButtonFormField<LayerType>(
+                    initialValue: tempType,
+                    decoration: const InputDecoration(
+                      labelText: "Layer Type",
+                      isDense: true,
+                    ),
+                    items: LayerType.values.map((type) {
+                      return DropdownMenuItem(
+                        value: type,
+                        child: Text(
+                          type == LayerType.poi
+                              ? "Points of Interest"
+                              : "Field Data (CSV / Heatmap)",
+                        ),
+                      );
+                    }).toList(),
+                    onChanged: (val) {
+                      if (val != null) {
+                        setState(() => tempType = val);
+                      }
+                    },
                   ),
-                  items: LayerType.values.map((type) {
-                    return DropdownMenuItem(
-                      value: type,
-                      child: Text(
-                        type == LayerType.poi
-                            ? "Points of Interest"
-                            : "Field Data (CSV / Heatmap)",
+
+                  const SizedBox(height: 12),
+
+                  // -------------------
+                  // INFLUENCE
+                  // -------------------
+                  Row(
+                    children: [
+                      const SizedBox(width: 90, child: Text("Influence")),
+                      Expanded(
+                        child: SegmentedButton<LayerInfluence>(
+                          segments: const [
+                            ButtonSegment(
+                              value: LayerInfluence.positive,
+                              icon: Icon(Icons.add),
+                              label: Text("Positive"),
+                            ),
+                            ButtonSegment(
+                              value: LayerInfluence.negative,
+                              icon: Icon(Icons.remove),
+                              label: Text("Negative"),
+                            ),
+                          ],
+                          selected: {tempInfluence},
+                          onSelectionChanged: (selection) {
+                            setState(() {
+                              tempInfluence = selection.first;
+                            });
+                          },
+                        ),
                       ),
-                    );
-                  }).toList(),
-                  onChanged: (val) {
-                    if (val != null) {
-                      setState(() => tempType = val);
-                    }
-                  },
-                ),
+                    ],
+                  ),
 
-                SizedBox(height: 12),
+                  const SizedBox(height: 12),
 
-                // -------------------
-                // INFLUENCE
-                // -------------------
-                Row(
-                  children: [
-                    SizedBox(width: 90, child: Text("Influence")),
-                    Expanded(
-                      child: SegmentedButton<LayerInfluence>(
-                        segments: const [
-                          ButtonSegment(
-                            value: LayerInfluence.positive,
-                            icon: Icon(Icons.add),
-                            label: Text("Positive"),
+                  // ============================
+                  // POI MODE UI
+                  // ============================
+                  if (tempType == LayerType.poi) ...[
+                    Row(
+                      children: [
+                        GestureDetector(
+                          onTap: () => _showColorPicker(
+                            context,
+                            tempColor,
+                                (c) => setState(() => tempColor = c.value),
                           ),
-                          ButtonSegment(
-                            value: LayerInfluence.negative,
-                            icon: Icon(Icons.remove),
-                            label: Text("Negative"),
+                          child: CircleAvatar(
+                            radius: 14,
+                            backgroundColor: Color(tempColor),
                           ),
-                        ],
-                        selected: {tempInfluence},
-                        onSelectionChanged: (selection) {
-                          setState(() {
-                            tempInfluence = selection.first;
-                          });
+                        ),
+
+                        const SizedBox(width: 12),
+
+                        PopupMenuButton<IconData>(
+                          icon: Icon(tempIcon),
+                          onSelected: (icon) {
+                            setState(() => tempIcon = icon);
+                          },
+                          itemBuilder: (context) {
+                            return List.generate(layerPinIcons.length, (i) {
+                              return PopupMenuItem(
+                                value: layerPinIcons[i],
+                                child: Row(
+                                  children: [
+                                    Icon(layerPinIcons[i]),
+                                    const SizedBox(width: 8),
+                                    Text(layerPinLabels[i]),
+                                  ],
+                                ),
+                              );
+                            });
+                          },
+                        ),
+                      ],
+                    ),
+                  ]
+
+                  // ============================
+                  // CSV MODE UI
+                  // ============================
+                  else ...[
+                    // FILE PICKER
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            selectedFileName ?? "No file selected",
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey,
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () async {
+                            final file = await pickCsvFile();
+                            if (file == null) return;
+
+                            final rows = await file
+                                .openRead()
+                                .transform(utf8.decoder)
+                                .transform(csv.decoder)
+                                .toList();
+
+                            if (rows.isNotEmpty) {
+                              setState(() {
+                                selectedFile = file;
+                                selectedFileName =
+                                    file.path.split('/').last;
+
+                                detectedHeaders =
+                                    rows.first.map((e) => e.toString()).toList();
+
+                                // reset selections
+                                linkColumn = null;
+                                splitColumn = null;
+                                valueColumns.clear();
+                              });
+                            }
+                          },
+                          child: const Text("Select File"),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    if (detectedHeaders.isNotEmpty) ...[
+                      // -------------------
+                      // LINK COLUMN
+                      // -------------------
+                      DropdownButtonFormField<String>(
+                        value: linkColumn,
+                        hint: const Text("Region Link Column"),
+                        items: detectedHeaders.map((h) {
+                          return DropdownMenuItem(
+                            value: h,
+                            child: Text(h),
+                          );
+                        }).toList(),
+                        onChanged: (val) {
+                          setState(() => linkColumn = val);
                         },
                       ),
-                    ),
-                  ],
-                ),
 
-                SizedBox(height: 12),
+                      const SizedBox(height: 8),
 
-                // -------------------
-                // COLOR + ICON
-                // -------------------
-                Row(
-                  children: [
-                    // COLOR
-                    GestureDetector(
-                      onTap: () => _showColorPicker(
-                        context,
-                        tempColor,
-                        (c) => setState(() => tempColor = c.value),
-                      ),
-                      child: CircleAvatar(
-                        radius: 14,
-                        backgroundColor: Color(tempColor),
-                      ),
-                    ),
-
-                    SizedBox(width: 12),
-
-                    // ICON
-                    PopupMenuButton<IconData>(
-                      icon: Icon(tempIcon),
-                      onSelected: (icon) {
-                        setState(() => tempIcon = icon);
-                      },
-                      itemBuilder: (context) {
-                        return layerPinIcons.map((icon) {
-                          return PopupMenuItem(
-                            value: icon,
-                            child: Row(
-                              children: [
-                                Icon(icon),
-                                SizedBox(width: 8),
-                                Text(layerPinLabels.elementAt(0)),
-                              ],
-                            ),
+                      // -------------------
+                      // SPLIT COLUMN
+                      // -------------------
+                      DropdownButtonFormField<String>(
+                        value: splitColumn,
+                        hint: const Text("Split into multiple layers (optional)"),
+                        items: detectedHeaders.map((h) {
+                          return DropdownMenuItem(
+                            value: h,
+                            child: Text(h),
                           );
-                        }).toList();
-                      },
-                    ),
+                        }).toList(),
+                        onChanged: (val) {
+                          setState(() => splitColumn = val);
+                        },
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      // -------------------
+                      // VALUE COLUMNS (MULTI)
+                      // -------------------
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text("Value Columns"),
+                          Wrap(
+                            spacing: 6,
+                            children: detectedHeaders.map((h) {
+                              final selected = valueColumns.contains(h);
+
+                              return FilterChip(
+                                label: Text(h),
+                                selected: selected,
+                                onSelected: (v) {
+                                  setState(() {
+                                    if (v) {
+                                      valueColumns.add(h);
+                                    } else {
+                                      valueColumns.remove(h);
+                                    }
+                                  });
+                                },
+                              );
+                            }).toList(),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
-                ),
 
-                SizedBox(height: 8),
+                  const SizedBox(height: 10),
 
-                // -------------------
-                // TYPE HINT
-                // -------------------
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    tempType == LayerType.poi
-                        ? "Add pins manually or via search"
-                        : "Import CSV or dataset to populate grid",
-                    style: TextStyle(fontSize: 11, color: Colors.grey),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      tempType == LayerType.poi
+                          ? "Add pins manually or via search"
+                          : "Import CSV and map values to regions",
+                      style: const TextStyle(fontSize: 11, color: Colors.grey),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
 
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: Text("Cancel"),
+                child: const Text("Cancel"),
               ),
 
               ElevatedButton(
-                onPressed: name.isEmpty
-                    ? null
-                    : () {
-                        notifier.addLayerFull(
-                          name: name,
-                          type: tempType,
-                          color: tempColor,
-                          icon: tempIcon,
-                          influence: tempInfluence,
-                        );
+                onPressed: () async {
+                  if (name.isEmpty && selectedFileName != null) {
+                    name = selectedFileName!.replaceAll(".csv", "");
+                  }
 
-                        Navigator.pop(context);
-                      },
-                child: Text("Create"),
+                  if (tempType == LayerType.poi) {
+                    notifier.addLayerFull(
+                      name: name,
+                      type: tempType,
+                      color: tempColor,
+                      icon: tempIcon,
+                      influence: tempInfluence,
+                    );
+                  } else {
+                    if (selectedFile == null ||
+                        linkColumn == null ||
+                        valueColumns.isEmpty) {
+                      return;
+                    }
+
+                    await notifier.importCsvAsRegionLayer(
+                      file: selectedFile!,
+                      layerName: name,
+                      influence: tempInfluence,
+                      linkColumn: linkColumn!,
+                      splitColumn: splitColumn,
+                      valueColumns: valueColumns.toList(),
+                    );
+                  }
+
+                  Navigator.pop(context);
+                },
+                child: const Text("Create"),
               ),
             ],
           );

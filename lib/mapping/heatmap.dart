@@ -78,7 +78,7 @@ class HeatmapRenderer {
       return buildRegionHeatPolygons(regions, settings.heatOpacity);
     }
 
-    scoreGridWithLayers(grid, layers);
+    scoreGridWithLayers(grid, layers, regions);
     return buildGridPolygons(grid, settings.gridSizeMeters, settings.heatOpacity);
   }
 }
@@ -345,8 +345,12 @@ double computeCellScore({
   required LatLng point,
   required String cellId,
   required List<LayerModel> layers,
+  required List<Region> regions,
 }) {
   double score = 0;
+
+  // 🔥 find region ONCE (important for perf)
+  final region = findRegionAtPoint(point, regions);
 
   for (final layer in layers) {
     switch (layer.type) {
@@ -358,10 +362,12 @@ double computeCellScore({
         break;
 
       case LayerType.region:
-        score += scoreFromRegionLayer(
-          point: point,
-          layer: layer,
-        );
+        if (region != null) {
+          score += scoreFromRegionLayer(
+            regionId: region.id,
+            layer: layer,
+          );
+        }
         break;
     }
   }
@@ -417,36 +423,17 @@ double scoreFromPoiLayer({
   REGION SCORING METHODS
  */
 double scoreFromRegionLayer({
-  required LatLng point,
+  required String regionId,
   required LayerModel layer,
 }) {
-  double score = 0;
+  final raw = layer.regionValues[regionId] ?? 0.0;
 
-  for (final region in layer.regions) {
-    final center = computePolygonCentroid(region.outer);
+  double value = raw;
 
-    final d = _distance.as(
-      LengthUnit.Meter,
-      point,
-      center,
-    );
-
-    double influence = computeLayerInfluence(
-      distance: d,
-      layer: layer,
-    );
-
-    score += influence;
+  // apply influence direction
+  if (layer.influence == LayerInfluence.negative) {
+    value *= -1;
   }
-
-  return score;
-}
-
-double scoreFromFieldLayer({
-  required String cellId,
-  required LayerModel layer,
-}) {
-  final value = layer.fieldValues[cellId] ?? 0.0;
 
   return value * layer.vibeWeight;
 }
@@ -454,12 +441,14 @@ double scoreFromFieldLayer({
 void scoreGridWithLayers(
     List<GridCell> grid,
     List<LayerModel> layers,
+    List<Region> regions,
     ) {
   for (final cell in grid) {
     cell.score = computeCellScore(
       point: cell.centroid,
       cellId: cell.id,
       layers: layers,
+      regions: regions,
     );
   }
 
@@ -471,13 +460,27 @@ void scoreRegionsWithLayers(
     List<LayerModel> layers,
     ) {
   for (final region in regions) {
-    final center = computePolygonCentroid(region.outer);
+    double score = 0;
 
-    region.score = computeCellScore(
-      point: center,
-      cellId: region.id,
-      layers: layers,
-    );
+    for (final layer in layers) {
+      switch (layer.type) {
+        case LayerType.poi:
+          score += scoreFromPoiLayer(
+            point: computePolygonCentroid(region.outer),
+            layer: layer,
+          );
+          break;
+
+        case LayerType.region:
+          score += scoreFromRegionLayer(
+            regionId: region.id,
+            layer: layer,
+          );
+          break;
+      }
+    }
+
+    region.score = score;
   }
 
   _normalizeRegions(regions);

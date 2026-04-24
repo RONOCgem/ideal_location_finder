@@ -1,3 +1,7 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:csv/csv.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
@@ -90,7 +94,7 @@ class AppStateNotifier extends StateNotifier<AppState> {
 
       // ✅ default
       pois: [],
-      fieldValues: {},
+      regionValues: {},
 
       vibeWeight: 1.0,
       colorValue: getLayerColor(name).toARGB32(),
@@ -121,7 +125,7 @@ class AppStateNotifier extends StateNotifier<AppState> {
       type: type,
 
       pois: [],
-      fieldValues: {},
+      regionValues: {},
 
       vibeWeight: 1.0,
       colorValue: color,
@@ -146,23 +150,11 @@ class AppStateNotifier extends StateNotifier<AppState> {
   }
 
   void addRegions(List<Region> newRegions) {
-    state = state.copyWith(
-      regions: [...state.regions, ...newRegions],
-    );
+    state = state.copyWith(regions: [...state.regions, ...newRegions]);
   }
 
   void setRegions(List<Region> newRegions) {
     state = state.copyWith(regions: newRegions);
-  }
-
-  void setFieldData(String layerId, Map<String, double> fieldValues) {
-    state = state.copyWith(
-      layers: state.layers.map((layer) {
-        if (layer.id != layerId) return layer;
-
-        return layer.copyWith(fieldValues: fieldValues);
-      }).toList(),
-    );
   }
 
   void setActiveLayer(String id) {
@@ -304,6 +296,125 @@ class AppStateNotifier extends StateNotifier<AppState> {
       ),
     );
   }
+
+  /*
+    CSV LAYER IMPORT
+   */
+  Future<void> importCsvAsRegionLayer({
+    required File file,
+    required String layerName,
+    required LayerInfluence influence,
+    required String linkColumn,
+    required List<String> valueColumns,
+    String? splitColumn,
+  }) async {
+    final rows = await file
+        .openRead()
+        .transform(utf8.decoder)
+        .transform(csv.decoder)
+        .toList();
+
+    if (rows.isEmpty) return;
+
+    final headers = rows.first.map((e) => e.toString()).toList();
+
+    final linkIdx = headers.indexOf(linkColumn);
+    final splitIdx =
+    splitColumn != null ? headers.indexOf(splitColumn) : null;
+
+    final valueIdxs = valueColumns
+        .map((c) => headers.indexOf(c))
+        .where((i) => i != -1)
+        .toList();
+
+    if (linkIdx == -1 || valueIdxs.isEmpty) return;
+
+    // splitKey → regionId → value
+    final Map<String, Map<String, double>> grouped = {};
+
+    for (int i = 1; i < rows.length; i++) {
+      final row = rows[i];
+
+      final regionKey = row[linkIdx]?.toString().trim();
+      if (regionKey == null || regionKey.isEmpty) continue;
+
+      final splitKey = splitIdx != null
+          ? row[splitIdx]?.toString() ?? "Unknown"
+          : "default";
+
+      double valueSum = 0;
+
+      for (final vi in valueIdxs) {
+        final v = row[vi];
+        if (v is num) {
+          valueSum += v.toDouble();
+        } else {
+          final parsed = double.tryParse(v.toString());
+          if (parsed != null) valueSum += parsed;
+        }
+      }
+
+      // match region
+      final region = state.regions.firstWhere(
+            (r) =>
+        r.id == regionKey ||
+            r.name.toLowerCase() == regionKey.toLowerCase(),
+        orElse: () => Region(id: "", name: "", outer: []),
+      );
+
+      if (region.id.isEmpty) continue;
+
+      grouped.putIfAbsent(splitKey, () => {});
+      final group = grouped[splitKey]!;
+
+      group.update(
+        region.id,
+            (v) => v + valueSum,
+        ifAbsent: () => valueSum,
+      );
+    }
+
+    // create layers
+    final newLayers = <LayerModel>[];
+
+    grouped.forEach((splitKey, values) {
+      final normalized = _normalizeDirectionalMap(values);
+
+      newLayers.add(
+        LayerModel(
+          id: DateTime.now().millisecondsSinceEpoch.toString() + splitKey,
+          name: splitKey == "default"
+              ? layerName
+              : splitKey,
+          type: LayerType.region,
+          colorValue: getLayerColor(splitKey).toARGB32(),
+          pinIcon: Icons.analytics,
+          influence: influence,
+          vibeWeight: 1.0,
+          regionValues: normalized,
+        ),
+      );
+    });
+
+    state = state.copyWith(
+      layers: [...state.layers, ...newLayers],
+    );
+  }
+
+  Map<String, double> _normalizeDirectionalMap(
+      Map<String, double> input) {
+    if (input.isEmpty) return input;
+
+    final max = input.values.reduce(maxDouble);
+
+    if (max == 0) return input.map((k, v) => MapEntry(k, 0));
+
+    return input.map((k, v) {
+      return MapEntry(k, v / max); // 0 → 1
+    });
+  }
+
+  double maxDouble(double a, double b) => a > b ? a : b;
 }
 
 final appStateProvider = StateNotifierProvider<AppStateNotifier, AppState>(

@@ -40,15 +40,9 @@ class LayerModel {
   final List<PoI> pois;
 
   // -------------------
-  // FIELD DATA (for field layers)
-  // -------------------
-  final Map<String, double> fieldValues;
-  // key = gridCellId
-
-  // -------------------
   // REGION DATA (for region layers)
   // -------------------
-  final List<Region> regions;
+  final Map<String, double> regionValues; // regionId → value
 
   // -------------------
   // DECAY (only used for PoI)
@@ -68,8 +62,7 @@ class LayerModel {
     required this.vibeWeight,
 
     this.pois = const [],
-    this.fieldValues = const {},
-    this.regions = const [],
+    this.regionValues = const {},
 
     this.decayMode = DecayMode.linear,
     this.decayScale = 1000,
@@ -87,8 +80,7 @@ class LayerModel {
     LayerInfluence? influence,
     double? vibeWeight,
     List<PoI>? pois,
-    Map<String, double>? fieldValues,
-    List<Region>? regions,
+    Map<String, double>? regionValues,
     DecayMode? decayMode,
     double? decayScale,
     bool? isSelectedForCombo,
@@ -102,8 +94,7 @@ class LayerModel {
       influence: influence ?? this.influence,
       vibeWeight: vibeWeight ?? this.vibeWeight,
       pois: pois ?? this.pois,
-      fieldValues: fieldValues ?? this.fieldValues,
-      regions: regions ?? this.regions,
+      regionValues: regionValues ?? this.regionValues,
       decayMode: decayMode ?? this.decayMode,
       decayScale: decayScale ?? this.decayScale,
       isSelectedForCombo:
@@ -151,4 +142,3 @@ Color getLayerColor(String id) {
 /*
   IMPORT LAYER
  */
-

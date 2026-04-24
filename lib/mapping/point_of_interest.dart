@@ -51,19 +51,19 @@ class LocatedPoi {
   LocatedPoi(this.poi, this.layer);
 }
 
-bool pointInPolygon(LatLng p, List<LatLng> poly) {
+bool pointInPolygon(LatLng point, List<LatLng> polygon) {
   int intersectCount = 0;
 
-  for (int j = 0; j < poly.length - 1; j++) {
-    final a = poly[j];
-    final b = poly[j + 1];
+  for (int j = 0; j < polygon.length - 1; j++) {
+    final a = polygon[j];
+    final b = polygon[j + 1];
 
-    if (((a.longitude > p.longitude) != (b.longitude > p.longitude)) &&
-        (p.latitude <
-            (b.latitude - a.latitude) *
-                (p.longitude - a.longitude) /
-                (b.longitude - a.longitude) +
-                a.latitude)) {
+    if (((a.latitude > point.latitude) != (b.latitude > point.latitude)) &&
+        (point.longitude <
+            (b.longitude - a.longitude) *
+                (point.latitude - a.latitude) /
+                (b.latitude - a.latitude) +
+                a.longitude)) {
       intersectCount++;
     }
   }
