@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+    <Document id="12601">
+        <Style id="12606">
+            <LineStyle id="12608">
+                <colorMode>normal</colorMode>
+                <width>0</width>
+            </LineStyle>
+            <PolyStyle id="12607">
+                <color>b3ffb170</color>
+                <colorMode>normal</colorMode>
+                <fill>1</fill>
+                <outline>1</outline>
+            </PolyStyle>
+        </Style>
+        <Placemark id="12603">
+            <name>C300</name>
+            <description>Pembroke Dock - Central</description>
+            <styleUrl>#12606</styleUrl>
+            <Polygon id="12602">
+                <outerBoundaryIs>
+                    <LinearRing id="12604">
+                        <coordinates>-4.93539712201,51.6922679804,0.0 -4.93775121965,51.6923952966,0.0 -4.93798338389,51.6914882313,0.0 -4.94830505222,51.692586688,0.0 -4.94762891539,51.6957885111,0.0 -4.94387004941,51.6957182043,0.0 -4.94382839277,51.6952326671,0.0 -4.94361541711,51.6956526221,0.0 -4.94347644151,51.6954294673,0.0 -4.94302366194,51.6955442464,0.0 -4.94262588267,51.6969752967,0.0 -4.94386453462,51.6989553186,0.0 -4.94260517067,51.6994437919,0.0 -4.94222372188,51.6986735798,0.0 -4.9389614974,51.6962872921,0.0 -4.93986655704,51.6937049137,0.0 -4.93532266808,51.6931971134,0.0 -4.93539712201,51.6922679804,0.0</coordinates>
+                    </LinearRing>
+                </outerBoundaryIs>
+            </Polygon>
+        </Placemark>
+    </Document>
+</kml>

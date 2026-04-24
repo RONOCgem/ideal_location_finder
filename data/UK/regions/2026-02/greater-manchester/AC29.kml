@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+    <Document id="19396">
+        <Style id="19401">
+            <LineStyle id="19403">
+                <colorMode>normal</colorMode>
+                <width>0</width>
+            </LineStyle>
+            <PolyStyle id="19402">
+                <color>b3ffb170</color>
+                <colorMode>normal</colorMode>
+                <fill>1</fill>
+                <outline>1</outline>
+            </PolyStyle>
+        </Style>
+        <Placemark id="19398">
+            <name>AC29</name>
+            <description>Piccadilly Gardens</description>
+            <styleUrl>#19401</styleUrl>
+            <Polygon id="19397">
+                <outerBoundaryIs>
+                    <LinearRing id="19399">
+                        <coordinates>-2.231659,53.47932,0.0 -2.232621,53.480462,0.0 -2.233127,53.481019,0.0 -2.23331,53.481327,0.0 -2.23352,53.481435,0.0 -2.234669,53.481983,0.0 -2.235762,53.482498,0.0 -2.236378,53.482796,0.0 -2.237497,53.482969,0.0 -2.23828,53.483084,0.0 -2.239052,53.483237,0.0 -2.239597,53.482141,0.0 -2.238438,53.481796,0.0 -2.237929,53.4816,0.0 -2.238261,53.481387,0.0 -2.239827,53.480399,0.0 -2.23906,53.480049,0.0 -2.238457,53.479725,0.0 -2.237462,53.479235,0.0 -2.236098,53.480121,0.0 -2.235682,53.479795,0.0 -2.235072,53.479312,0.0 -2.234475,53.478868,0.0 -2.234035,53.478467,0.0 -2.232966,53.47892,0.0 -2.231659,53.47932,0.0</coordinates>
+                    </LinearRing>
+                </outerBoundaryIs>
+            </Polygon>
+        </Placemark>
+    </Document>
+</kml>

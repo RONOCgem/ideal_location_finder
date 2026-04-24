@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+    <Document id="31123">
+        <Style id="31128">
+            <LineStyle id="31130">
+                <colorMode>normal</colorMode>
+                <width>0</width>
+            </LineStyle>
+            <PolyStyle id="31129">
+                <color>b3ffb170</color>
+                <colorMode>normal</colorMode>
+                <fill>1</fill>
+                <outline>1</outline>
+            </PolyStyle>
+        </Style>
+        <Placemark id="31125">
+            <name>CB4</name>
+            <description>Dunstable and Rural</description>
+            <styleUrl>#31128</styleUrl>
+            <Polygon id="31124">
+                <outerBoundaryIs>
+                    <LinearRing id="31126">
+                        <coordinates>-0.495221384,51.895905449,0.0 -0.495025862,51.896059868,0.0 -0.495221419,51.895905465,0.0 -0.495221384,51.895905449,0.0</coordinates>
+                    </LinearRing>
+                </outerBoundaryIs>
+            </Polygon>
+        </Placemark>
+    </Document>
+</kml>

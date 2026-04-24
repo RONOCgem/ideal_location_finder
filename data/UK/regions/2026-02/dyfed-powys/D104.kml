@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+    <Document id="12520">
+        <Style id="12525">
+            <LineStyle id="12527">
+                <colorMode>normal</colorMode>
+                <width>0</width>
+            </LineStyle>
+            <PolyStyle id="12526">
+                <color>b3ffb170</color>
+                <colorMode>normal</colorMode>
+                <fill>1</fill>
+                <outline>1</outline>
+            </PolyStyle>
+        </Style>
+        <Placemark id="12522">
+            <name>D104</name>
+            <description>Newtown - Central</description>
+            <styleUrl>#12525</styleUrl>
+            <Polygon id="12521">
+                <outerBoundaryIs>
+                    <LinearRing id="12523">
+                        <coordinates>-3.32128869137,52.5134540769,0.0 -3.32131484089,52.512703987,0.0 -3.32063083831,52.5122045597,0.0 -3.31853005308,52.5114368203,0.0 -3.31746937453,52.5113488403,0.0 -3.31778386268,52.5102358865,0.0 -3.32578171926,52.5075743512,0.0 -3.33254928732,52.5064526869,0.0 -3.34833994592,52.5060184094,0.0 -3.34859854463,52.5062834246,0.0 -3.34679444146,52.5078530547,0.0 -3.3433393264,52.5088740939,0.0 -3.34134339515,52.5100098036,0.0 -3.33951101205,52.5105160324,0.0 -3.33592183761,52.5085382601,0.0 -3.33461773906,52.5082446012,0.0 -3.33375066015,52.5090985853,0.0 -3.3333078964,52.5110707055,0.0 -3.33213058676,52.5123399282,0.0 -3.33053259198,52.5130519734,0.0 -3.32583574818,52.513481424,0.0 -3.32128869137,52.5134540769,0.0</coordinates>
+                    </LinearRing>
+                </outerBoundaryIs>
+            </Polygon>
+        </Placemark>
+    </Document>
+</kml>

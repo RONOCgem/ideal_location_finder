@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+    <Document id="19837">
+        <Style id="19842">
+            <LineStyle id="19844">
+                <colorMode>normal</colorMode>
+                <width>0</width>
+            </LineStyle>
+            <PolyStyle id="19843">
+                <color>b3ffb170</color>
+                <colorMode>normal</colorMode>
+                <fill>1</fill>
+                <outline>1</outline>
+            </PolyStyle>
+        </Style>
+        <Placemark id="19839">
+            <name>AC27</name>
+            <description>The Village</description>
+            <styleUrl>#19842</styleUrl>
+            <Polygon id="19838">
+                <outerBoundaryIs>
+                    <LinearRing id="19840">
+                        <coordinates>-2.23136,53.476431,0.0 -2.231492,53.476576,0.0 -2.232087,53.477671,0.0 -2.232395,53.478022,0.0 -2.232775,53.478569,0.0 -2.232966,53.47892,0.0 -2.234035,53.478467,0.0 -2.234475,53.478868,0.0 -2.235072,53.479312,0.0 -2.235682,53.479795,0.0 -2.236098,53.480121,0.0 -2.237462,53.479235,0.0 -2.238546,53.478462,0.0 -2.239293,53.47803,0.0 -2.240546,53.477291,0.0 -2.242074,53.476332,0.0 -2.242572,53.47615,0.0 -2.2412,53.474625,0.0 -2.240455,53.473804,0.0 -2.240013,53.473319,0.0 -2.238904,53.473677,0.0 -2.237021,53.474268,0.0 -2.236507,53.474244,0.0 -2.236302,53.474252,0.0 -2.234829,53.474579,0.0 -2.235838,53.476211,0.0 -2.234503,53.476644,0.0 -2.234163,53.476678,0.0 -2.233823,53.476662,0.0 -2.23136,53.476431,0.0</coordinates>
+                    </LinearRing>
+                </outerBoundaryIs>
+            </Polygon>
+        </Placemark>
+    </Document>
+</kml>

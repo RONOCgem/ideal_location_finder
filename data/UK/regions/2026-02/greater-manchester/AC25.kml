@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+    <Document id="18289">
+        <Style id="18294">
+            <LineStyle id="18296">
+                <colorMode>normal</colorMode>
+                <width>0</width>
+            </LineStyle>
+            <PolyStyle id="18295">
+                <color>b3ffb170</color>
+                <colorMode>normal</colorMode>
+                <fill>1</fill>
+                <outline>1</outline>
+            </PolyStyle>
+        </Style>
+        <Placemark id="18291">
+            <name>AC25</name>
+            <description>China Town</description>
+            <styleUrl>#18294</styleUrl>
+            <Polygon id="18290">
+                <outerBoundaryIs>
+                    <LinearRing id="18292">
+                        <coordinates>-2.237462,53.479235,0.0 -2.238457,53.479725,0.0 -2.23906,53.480049,0.0 -2.239827,53.480399,0.0 -2.240291,53.480058,0.0 -2.241187,53.479442,0.0 -2.242155,53.478743,0.0 -2.242282,53.478658,0.0 -2.242714,53.478371,0.0 -2.243066,53.478104,0.0 -2.243192,53.477922,0.0 -2.243267,53.477771,0.0 -2.243773,53.477406,0.0 -2.243314,53.477043,0.0 -2.242982,53.47668,0.0 -2.242572,53.47615,0.0 -2.242074,53.476332,0.0 -2.240546,53.477291,0.0 -2.239293,53.47803,0.0 -2.238546,53.478462,0.0 -2.237462,53.479235,0.0</coordinates>
+                    </LinearRing>
+                </outerBoundaryIs>
+            </Polygon>
+        </Placemark>
+    </Document>
+</kml>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+    <Document id="11116">
+        <Style id="11121">
+            <LineStyle id="11123">
+                <colorMode>normal</colorMode>
+                <width>0</width>
+            </LineStyle>
+            <PolyStyle id="11122">
+                <color>b3ffb170</color>
+                <colorMode>normal</colorMode>
+                <fill>1</fill>
+                <outline>1</outline>
+            </PolyStyle>
+        </Style>
+        <Placemark id="11118">
+            <name>B101</name>
+            <description>Aberystwyth Central</description>
+            <styleUrl>#11121</styleUrl>
+            <Polygon id="11117">
+                <outerBoundaryIs>
+                    <LinearRing id="11119">
+                        <coordinates>-4.08018490444,52.4161311704,0.0 -4.07917156513,52.4149090311,0.0 -4.07888730257,52.4136174508,0.0 -4.0792621868,52.4133653653,0.0 -4.07623402163,52.4112884829,0.0 -4.07400028719,52.4103745945,0.0 -4.07466086158,52.4097254534,0.0 -4.07459466212,52.4089101656,0.0 -4.07910362557,52.4108064446,0.0 -4.08324243001,52.4136711187,0.0 -4.08410879364,52.4125220169,0.0 -4.08519309577,52.4120047192,0.0 -4.08585848088,52.4141698696,0.0 -4.08725190776,52.4155902092,0.0 -4.08522963079,52.4173613271,0.0 -4.08427189629,52.4165428962,0.0 -4.08239832098,52.4175713296,0.0 -4.08018490444,52.4161311704,0.0</coordinates>
+                    </LinearRing>
+                </outerBoundaryIs>
+            </Polygon>
+        </Placemark>
+    </Document>
+</kml>
